@@ -1,0 +1,228 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emotional Chatbot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+    h1 {
+      text-align: center;
+    }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .field {
+      margin-bottom: 15px;
+    }
+    #result-box {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: #f8f8f8;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .label {
+      font-weight: bold;
+    }
+    #error {
+      color: #b00020;
+      margin-bottom: 10px;
+      display: none;
+    }
+    #send:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Emotional Chatbot</h1>
+
+  <div id="error"></div>
+
+  <div class="field">
+    <label for="text"><span class="label">Your message (text):</span></label><br />
+    <textarea id="text" rows="4" placeholder="Type how you feel..."></textarea>
+  </div>
+
+  <div class="field">
+    <label for="audio"><span class="label">Optional audio (.wav):</span></label><br />
+    <input type="file" id="audio" accept=".wav" />
+  </div>
+
+  <div class="field">
+    <button id="send">Analyze Emotion</button>
+  </div>
+
+  <h2>Result</h2>
+  <div id="result-box">
+    No result yet.
+  </div>
+
+  <script>
+    const sendBtn   = document.getElementById("send");
+    const textInput = document.getElementById("text");
+    const audioInput = document.getElementById("audio");
+    const resultBox = document.getElementById("result-box");
+    const errorBox  = document.getElementById("error");
+
+    sendBtn.onclick = async () => {
+      const text = textInput.value.trim();
+      const audioFile = audioInput.files[0] || null;
+
+      // Clear previous error
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+
+      // Prevent empty request (neither text nor audio)
+      if (!text && !audioFile) {
+        errorBox.textContent = "Please provide some text and/or upload an audio file.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("text", text);
+      if (audioFile) {
+        formData.append("file", audioFile);
+      }
+
+      resultBox.textContent = "Processing...";
+      sendBtn.disabled = true;
+
+      try {
+        const resp = await fetch("/predict/fuse", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!resp.ok) {
+          const errText = await resp.text();
+          resultBox.textContent = "Error: " + resp.status + " - " + errText;
+          return;
+        }
+
+        const data = await resp.json();
+
+        // Pretty display
+        const { labels, probs, top, reply } = data;
+        let probLines = "";
+        if (labels && probs && labels.length === probs.length) {
+          probLines = labels
+            .map((label, i) => `${label}: ${Number(probs[i]).toFixed(4)}`)
+            .join("\n");
+        }
+
+        resultBox.textContent =
+          `Top emotion: ${top}\n\n` +
+          (reply ? `Reply:\n${reply}\n\n` : "") +
+          (probLines ? `All probabilities:\n${probLines}` : "") +
+          `\n\nRaw JSON:\n` + JSON.stringify(data, null, 2);
+
+      } catch (err) {
+        console.error(err);
+        resultBox.textContent = "Error: " + err;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html> -->
+
+
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title>EmoChat — Emotion-Aware Chatbot</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 700px; margin: 20px auto; }
+      #chat { border:1px solid #ccc; padding:10px; height:400px; overflow-y:auto; background:#fafafa; }
+      .msg-user { text-align:right; margin:5px 0; }
+      .msg-bot { text-align:left; margin:5px 0; }
+      .bubble-user { display:inline-block; background:#0078ff; color:white; padding:6px 10px; border-radius:12px; }
+      .bubble-bot { display:inline-block; background:#e3e3e3; padding:6px 10px; border-radius:12px; }
+      .meta { font-size:11px; color:#555; }
+      #controls { margin-top:10px; display:flex; gap:6px; }
+      #text { flex:1; padding:6px; }
+    </style>
+  </head>
+  <body>
+    <h2>EmoChat — Emotion-Aware Chatbot</h2>
+    <div id="chat"></div>
+
+    <div id="controls">
+      <input id="text" placeholder="Type your message..." />
+      <button onclick="sendText()">Send</button>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label>Audio (optional, .wav): <input type="file" id="audio" accept="audio/wav"></label>
+    </div>
+
+    <script>
+      let sessionId = "s1"; 
+
+      function addMessage(sender, text, emotion=null, intent=null) {
+        const chat = document.getElementById('chat');
+        const div = document.createElement('div');
+        div.className = sender === 'user' ? 'msg-user' : 'msg-bot';
+
+        const bubble = document.createElement('div');
+        bubble.className = sender === 'user' ? 'bubble-user' : 'bubble-bot';
+        bubble.textContent = text;
+        div.appendChild(bubble);
+
+        if (sender === 'bot' && (emotion || intent)) {
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = `Emotion: ${emotion || '-'} | Intent: ${intent || '-'}`;
+          div.appendChild(meta);
+        }
+
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      async function sendText() {
+        const textInput = document.getElementById('text');
+        const audioInput = document.getElementById('audio');
+        const text = textInput.value.trim();
+        if (!text && !audioInput.files[0]) return;
+
+        addMessage('user', text || "[audio only]");
+
+        const formData = new FormData();
+        formData.append('session_id', sessionId);
+        formData.append('text', text);
+        if (audioInput.files[0]) {
+          formData.append('audio', audioInput.files[0]);
+        }
+
+        try {
+          const res = await fetch('/chat', {
+            method: 'POST',
+            body: formData
+          });
+
+          const data = await res.json();
+          addMessage('bot', data.reply, data.emotion, data.intent);
+        } catch (err) {
+          addMessage('bot', "Sorry, I had a problem reaching the server.");
+        }
+
+        textInput.value = "";
+        audioInput.value = "";
+      }
+    </script>
+  </body>
+</html>

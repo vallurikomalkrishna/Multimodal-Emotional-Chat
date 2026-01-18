@@ -1,0 +1,38 @@
+{
+  "neutral": [
+    "neutral"
+  ],
+  "calm": [
+    "content"
+  ],
+  "happy": [
+    "joy",
+    "amusement",
+    "excitement",
+    "pride",
+    "admiration",
+    "gratitude",
+    "love"
+  ],
+  "sad": [
+    "sadness",
+    "disappointment",
+    "remorse",
+    "grief"
+  ],
+  "angry": [
+    "anger",
+    "annoyance",
+    "contempt"
+  ],
+  "fearful": [
+    "fear",
+    "nervousness"
+  ],
+  "disgust": [
+    "disgust"
+  ],
+  "surprised": [
+    "surprise"
+  ]
+}

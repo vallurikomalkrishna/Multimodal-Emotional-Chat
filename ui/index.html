@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title>EmoChat Demo</title>
+  </head>
+  <body>
+    <h3>EmoChat — Multimodal Emotion Chatbot</h3>
+
+    <section>
+      <input id="text" placeholder="Type your message" style="width:320px;">
+      <button onclick="predictText()">Text Emotion</button>
+    </section>
+
+    <section style="margin-top:12px">
+      <input type="file" id="audio" accept="audio/wav">
+      <input id="t2" placeholder="(optional) text for fusion" style="width:220px;">
+      <button onclick="predictFuse()">Fuse</button>
+    </section>
+
+    <pre id="out" style="margin-top:16px;background:#f7f7f7;padding:12px;border:1px solid #ddd"></pre>
+
+    <script>
+      async function predictText(){
+        const text = document.getElementById('text').value;
+        const res = await fetch('http://localhost:8000/predict/text', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({text})
+        });
+        document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
+      }
+      async function predictFuse(){
+        const f = document.getElementById('audio').files[0];
+        const text = document.getElementById('t2').value;
+        const fd = new FormData();
+        if (f) fd.append('file', f);
+        fd.append('text', text);
+        const res = await fetch('http://localhost:8000/predict/fuse', { method:'POST', body: fd });
+        document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
+      }
+    </script>
+  </body>
+</html>

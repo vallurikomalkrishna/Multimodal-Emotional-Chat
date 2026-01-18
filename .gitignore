@@ -1,0 +1,42 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+.venv311/
+venv/
+env/
+
+# ML artifacts
+models/
+checkpoints/
+*.pt
+*.pth
+*.h5
+*.keras
+*.joblib
+*.pkl
+
+# Data & results
+data/
+results/
+cache/
+logs/
+
+# Notebooks
+notebooks/
+.ipynb_checkpoints/
+
+# Figures (keep repo clean)
+*.png
+*.jpg
+*.jpeg
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
